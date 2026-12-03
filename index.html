@@ -8,7 +8,23 @@
 </head>
 <body>
 <header><div class="bar"><strong class="brand"><i aria-hidden="true"></i>公共財実験室</strong>
-<nav aria-label="入口"><a href="/">参加者</a><a href="/demo">デモ</a><a href="/teacher">教員</a></nav></div></header>
-<main><p id="mode"></p><article id="view" aria-label="実験画面"></article><p id="error" role="alert"></p></main>
-<script src="/app.js"></script>
+<nav aria-label="入口"><a href="/">参加者</a><a href="/demo">デモ</a><a href="/teacher">教員</a><a id="participation" href="#participation" hidden>参加情報</a></nav></div></header>
+<main><p id="mode"></p><article id="view" aria-label="実験画面"></article>
+<section id="groupMonitor" class="panel group-monitor" hidden>
+<div class="monitor-heading"><h2 id="rosterTitle">参加者の割り当て</h2><label>グループ<select id="liveGroup"></select></label></div>
+<div class="monitor-table" role="region" tabindex="0" aria-labelledby="rosterTitle" id="liveMembers"></div>
+</section><p id="error" role="alert"></p></main>
+<dialog id="dashboard" class="dashboard" aria-labelledby="dashboardTitle">
+<div class="monitor-heading"><h2 id="dashboardTitle">Dashboard</h2><form method="dialog"><button class="secondary" autofocus>閉じる</button></form></div>
+<dl class="metrics" id="dashboardStats"></dl>
+<div class="monitor-heading"><h3 id="resultsTitle">ラウンド別結果</h3><div class="monitor-filters">
+<label>ラウンド<select id="dashboardRound"></select></label><label>グループ<select id="dashboardGroup"></select></label>
+</div></div>
+<div id="dashboardResults" class="monitor-table" tabindex="0" role="region" aria-labelledby="resultsTitle"></div>
+</dialog>
+<dialog id="confirmation" aria-labelledby="confirmTitle" aria-describedby="confirmDetail">
+<form method="dialog"><h2 id="confirmTitle"></h2><p id="confirmDetail"></p>
+<div class="dialog-actions"><button value="cancel" class="secondary" autofocus>戻る</button><button id="confirmAction" value="confirm"></button></div></form>
+</dialog>
+<script type="module" src="/app.js"></script>
 </body></html>

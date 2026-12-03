@@ -17,3 +17,12 @@
 - src/app/globals.css、src/app/page.tsx：底色 #f6f7fb、主强调色 #5456c7、Demo 黄 #f4cb51、首页两栏间隔和可见焦点。新版沿用卡片、分栏、主次按钮层级，采用独立的海军蓝与金色点数视觉。
 - src/components/teacher-hub.tsx、src/experiments/double-auction/components/room.tsx：返回链接有次按钮外观；房间含轮次、阶段、连接／加载和命令禁用状态。新版对参与、准备、提交分别计数；暂停、关轮和欠测关轮有不同层级。
 - src/experiments/double-auction/components/demo-entry.tsx：Demo 标记、准备中反馈、独立配置入口。新版沿用已有合成数据隔离，固定黄色模式标记，点击操作即时显示处理状态。
+
+## SEG 参与者反馈和 Demo 操作
+
+2026-12-04 对照本机 Exp-all-in-one 的 SEG 实现及其桌面、手机测试布局。
+
+- `src/components/round-strip.tsx` 和 `src/experiments/evolution/components/session-controls.tsx` 提供轮次条、当前轮标记和带阶段标签的倒计时。公共财实验按本次设定统一计时，每轮作答与结果展示各 10 秒。
+- `src/experiments/evolution/components/memo-student.tsx`、`panels.tsx` 和 `src/styles/evolution.css` 提供个人选择与得分、组内反馈及个人记录的布局。本项目按 5 人组展示同尺度投入条，本人的标记取自该轮冻结的匿名 ID。
+- `src/experiments/evolution/components/demo.tsx` 的独立工具栏、师生视图切换和暂停／推进交互，以及 `src/app/globals.css` 的金色 Demo 主题，适配为本项目的原生 HTML、CSS 和 JavaScript。
+- 按钮采用 `src/experiments/evolution/locale.ts` 的日语原文。倒计时沿用 SEG 的原生进度条和秒数。教师分组筛选与历史表参考 `components/memo-results.tsx`，Dashboard 按钮及对话框参考 Double Auction 的 `src/experiments/double-auction/components/study-room.tsx`。

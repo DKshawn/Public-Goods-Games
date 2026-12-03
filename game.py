@@ -11,6 +11,13 @@ def require(ok, message):
 def amount(v):
     return type(v) is int and 0 <= v <= 20
 
+def payoff(own,group_total):
+    return round(20-own+.4*group_total,1)
+
+# Each question specifies the participant's contribution and the other four's combined contribution.
+QUIZ_CASES=({'own':10,'others':15},{'own':0,'others':20})
+QUIZ_ANSWERS=[payoff(case['own'],case['own']+case['others']) for case in QUIZ_CASES]
+
 def alias():
     return secrets.token_hex(5).upper()
 
@@ -72,7 +79,7 @@ def settle(s, allow_missing):
         total=sum(values) if None not in values else None
         for p,v in zip(members,values):
             feedback=dict(total=total,mean=total/5 if total is not None else None,own=v,
-                          score=round(20-v+.4*total,1) if total is not None else None,
+                          score=payoff(v,total) if total is not None else None,
                           members=dict(zip([m['label'] for m in members],values)))
             rows.append(dict(id=p['id'],round=s['round'],group=g,origin=p['origin'],island=g//6,
                              moved=p['origin']!=g,arm=p.get('arm'),role=p.get('role'),label=p['label'],
@@ -82,17 +89,36 @@ def settle(s, allow_missing):
     s['phase']='feedback'
     return rows
 
+def practice_round(s,p,value):
+    require(s['phase']=='lobby' and not p['ready'] and 'quiz' not in p,'練習は終了しました')
+    require(amount(value),'0〜20の整数を選んでください')
+    if 'practice' in p:
+        require(p['practice']['own']==value,'練習の拠出は確定済みです')
+        return
+    others=16
+    p['practice']=dict(own=value,others=others,score=payoff(value,value+others))
+
+def answer_quiz(s,p,data):
+    require(s['phase']=='lobby' and not p['ready'] and 'practice' in p,'先に練習を行ってください')
+    quiz=data.get('quiz')
+    skipped=s.get('mode')=='demo' and 'quiz' in data and quiz is None
+    require(skipped or quiz==QUIZ_ANSWERS,'自分の拠出額を20点から引き、5人の拠出合計の0.4倍を足して、もう一度回答してください。')
+    require('quiz' not in p or p['quiz']==quiz,'理解問題は回答済みです')
+    p['quiz']=quiz
+    if not s['single'] and not s['conditional']:
+        responses(s,p,{})
+
 def responses(s,p,data):
-    require(not p['ready'] and s['phase']=='lobby' and data.get('quiz')==[20,28],'理解問題を確認してください')
+    require(not p['ready'] and s['phase']=='lobby' and 'quiz' in p,'先に理解問題を完了してください')
     pre=data.get('pre') if s['single'] else None
     curve=data.get('curve') if s['conditional'] else None
     require(not s['single'] or amount(pre),'単発回答が必要です')
     require(not s['conditional'] or (isinstance(curve,list) and len(curve)==11 and all(map(amount,curve))),'条件表を完成してください')
     score=pre if pre is not None else statistics.mean(curve) if curve else None
     kind='unknown' if score is None else 'low' if score<=4 else 'high' if score>=16 else 'middle'
-    p.update(ready=True,quiz=data['quiz'],pre=pre,curve=curve,type=kind)
+    p.update(ready=True,pre=pre,curve=curve,type=kind)
 
 def admit(s):
-    p=dict(id=len(s['people']),ready=False,left=False,consent='ja-draft-1',accepted=time.time())
+    p=dict(id=len(s['people']),ready=False,left=False,consent='ja-draft-2',accepted=time.time())
     s['people'].append(p)
     return p
